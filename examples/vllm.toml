@@ -1,0 +1,28 @@
+# Potator example: vLLM
+# Try it: potator check --config examples/vllm.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# Start vLLM:   vllm serve Qwen/Qwen2.5-7B-Instruct --max-model-len 32768 --port 8000
+# (add --api-key YOUR_KEY on the server if you want one; then use api_key_env below)
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "http://localhost:8000/v1"
+model = "Qwen/Qwen2.5-7B-Instruct"   # the exact name vLLM serves
+context = 32768                      # keep it <= --max-model-len
+max_tokens = 2048
+api_key_env = ""                     # e.g. "VLLM_API_KEY" if the server was started with --api-key
+tokenizer = "estimate"
+
+[models.executor]
+base_url = "http://localhost:8000/v1"
+model = "Qwen/Qwen2.5-7B-Instruct"
+context = 32768
+max_tokens = 4096
+api_key_env = ""
+
+# No [embeddings]: old turns are searched by exact words (BM25). Add an [embeddings] table to search by meaning.

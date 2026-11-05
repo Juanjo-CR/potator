@@ -1,0 +1,34 @@
+# Potator example: Ollama
+# Try it: potator check --config examples/ollama.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# Ollama serves an OpenAI-compatible API at http://localhost:11434/v1.
+#   ollama pull llama3.2           (the chat model)
+#   ollama pull nomic-embed-text   (embeddings, optional)
+# Note: Ollama truncates prompts to its own num_ctx (default 4096 on many versions) WITHOUT telling you. Raise it for
+# the model (a Modelfile with `PARAMETER num_ctx 32768`, or OLLAMA_CONTEXT_LENGTH=32768) to match `context` below.
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "http://localhost:11434/v1"
+model = "llama3.2"         # EDIT: as shown by `ollama list` (the ":latest" tag may be left out)
+context = 32768
+max_tokens = 2048
+tokenizer = "estimate"     # Ollama has no /tokenize: tokens are estimated (4.5 characters each, a chosen value)
+
+[models.executor]
+base_url = "http://localhost:11434/v1"
+model = "llama3.2"
+context = 32768
+max_tokens = 4096
+
+# Embeddings are optional. Remove this table (or set enabled = false) to search old turns by exact words (BM25) instead.
+[embeddings]
+enabled = true
+base_url = "http://localhost:11434/v1"
+model = "nomic-embed-text"
+api_key_env = ""

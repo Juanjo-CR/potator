@@ -1,0 +1,173 @@
+# Potator: one config file for the proxy, the model of each role, embeddings, reranker and the agent gear.
+#
+#   potator check     tests every endpoint below and explains problems
+#   potator serve     starts the proxy on [server] host:port
+#
+# API keys never go in this file. A model that needs one names the environment variable that holds it,
+#     api_key_env = "OPENROUTER_API_KEY"     and you run     export OPENROUTER_API_KEY=...     in your shell.
+# Potator refuses to start if a key (or something that looks like one) is written here, and refuses unknown settings.
+# Commented examples for llama.cpp, Ollama, LM Studio, vLLM, OpenRouter, DeepSeek, a cloud/local mix and long
+# role-play are in examples/.
+
+[server]
+# 127.0.0.1 = only this machine. The proxy has NO authentication: on 0.0.0.0 or a LAN address anyone who can reach it
+# can spend your API credit and read stored conversations (Potator prints a warning).
+host = "127.0.0.1"
+port = 8100
+
+
+# MODELS: one table per role, any OpenAI-compatible server (base_url ends at the API version, usually /v1).
+#   model        the name the server uses (`potator check` verifies it). For the reader it replaces the name your
+#                client sends; "" passes the client's name through.
+#   context      the model's context window in tokens (required for the reader: it sets the pruning budget).
+#   max_tokens   the longest reply allowed; for the reader also the room kept free for the answer.
+#   api_key_env  NAME of the environment variable with the key ("" = no key).
+#   [..extra]    other request parameters (temperature, reasoning_effort, ...); a parameter your client sets wins.
+
+# The reader: the chat model your client talks to through the proxy.
+[models.reader]
+base_url = "http://localhost:8080/v1"   # e.g. llama-server -m model.gguf -c 32768 --port 8080
+model = ""
+context = 32000
+max_tokens = 3000
+api_key_env = ""
+# "llamacpp" counts exactly with the server's /tokenize; "estimate" uses 4.5 characters per token (a chosen value,
+# not measured); "auto" tries /tokenize once and switches to the estimate if the server has none.
+tokenizer = "auto"
+# Added to estimated counts only (0.30 = +30 %), so the prompt does not overshoot the window.
+token_margin = 0.30
+[models.reader.extra]
+# temperature = 0.7
+
+# The planner (agent gear only, optional): writes the plan. enabled = false (or no table) = automatic steps.
+[models.planner]
+enabled = false
+base_url = "http://localhost:8080/v1"
+model = ""
+context = 32000
+max_tokens = 8000
+api_key_env = ""
+
+# The executor (agent gear only): the model that runs the commands.
+[models.executor]
+base_url = "http://localhost:8080/v1"
+model = ""
+context = 32000
+max_tokens = 8000
+api_key_env = ""
+
+
+# EMBEDDINGS and RERANKER (both optional)
+[embeddings]
+# false: no embeddings; old turns are found by exact words (BM25) and the reranker is off. Cheaper, no second server,
+# but it misses paraphrases ("car" will not find "automobile").
+enabled = true
+base_url = "http://localhost:8082/v1"   # any /v1/embeddings server
+model = ""                              # required by most cloud servers; llama.cpp ignores it
+api_key_env = ""
+
+[reranker]
+# true: the 50 pieces most similar by embeddings are re-scored by a reranker. Needs embeddings.enabled = true.
+enabled = false
+url = "http://127.0.0.1:8090/v1/rerank"   # {"query","documents"} -> results[].relevance_score
+model = ""
+api_key_env = ""
+batch_tokens = 2048                       # = the reranker server's --ubatch-size
+# manage = true (Linux only): Potator starts a local llama-server reranker when a request needs it and stops it
+# after idle_seconds without use, freeing its GPU memory. false: you run the reranker yourself at `url`.
+manage = false
+idle_seconds = 120
+binary = "llama-server"
+model_path = "models/qwen3-reranker-0.6b-q8_0.gguf"   # relative to this file; ~ and $VAR work
+ctx_size = 4096
+n_gpu_layers = 99
+device = ""                               # "CUDA1" = pin to GPU 1 through CUDA_VISIBLE_DEVICES
+startup_timeout_s = 60
+log_path = "logs/reranker.log"
+
+
+# PRUNING (proxy)
+[budget]
+# Memory blocks are cut at turn boundaries; this many tokens each, this many retrieved.
+block_tokens = 2500
+n_blocks = 5
+# "turn_by_turn": every request keeps the newest turns that fit (the prompt prefix changes, so does the cache).
+# "batch": the window start stays fixed until the window reaches its limit, then it is cut to prune_keep of it at once;
+#          between cuts the prefix is stable and llama.cpp reuses its cache (with memory.position below).
+recent_policy = "batch"
+prune_at = 0.0      # prune when the prompt reaches this fraction of the context (0 = only when it no longer fits)
+prune_keep = 0.5
+
+[search]
+query = "last_message"   # or "last_exchange" (last message + the assistant's previous reply)
+# "embeddings" (cosine similarity, then the reranker if enabled), "bm25" (exact words, Spanish + English stopwords)
+# or "bm25_trigrams" (BM25 over character trigrams, more tolerant of typos). The bm25 ones need reranker.enabled =
+# false. Without embeddings this is bm25.
+method = "embeddings"
+extra_stopwords = []     # more words BM25 ignores, e.g. speaker labels of a role-play log
+
+[prompt]
+system_suffix = ""   # appended to the system prompt of every request ("" = off)
+
+[memory]
+# "before_recent": system + memory + recent turns + last message.
+# "right_before_last_message": system + recent turns + memory + last message (the cache can reuse system + recent).
+position = "right_before_last_message"
+# "conversation": "[Retrieved memory]" and "[turns a-b]", the headers of the published proxy experiments.
+# "story": marks the memory as past events of a story (see examples/role-play.toml).
+style = "conversation"
+
+[pieces]
+char_threshold = 1600   # a longer turn is split into paragraphs for indexing
+
+[store]
+directory = "store"     # the original text of every turn and its embeddings, one file per conversation
+
+[logs]
+path = "logs/proxy.jsonl"
+prompts_path = ""       # optional: every outgoing prompt in full, one JSON line per request (large)
+
+
+# AGENT GEAR (EXPERIMENTAL, unevaluated): potator.agent.runner.run_agent. Models come from [models.executor] and
+# [models.planner]; a missing key takes the value below.
+[agent.executor]
+max_calls = 60          # tool calls per run
+
+[agent.window]
+tokens = 32000          # capped to models.executor.context
+fat_margin = 8000       # a step whose prompt passes tokens - fat_margin is replaced by its report
+
+[agent.planner]
+min_steps = 3
+max_steps = 10
+
+[agent.steps]
+auto_calls = 8          # without a planner, the run is cut every N tool calls
+
+[agent.report]
+last_calls = 5          # calls kept verbatim in a step report
+keep_lines = 40         # their outputs cut to the first and last N lines
+max_tokens = 8000       # cut further until the report fits
+
+[agent.loop]
+no_new_calls = 8        # N calls in a row with no new entity = a loop
+same_error_repeats = 3  # or the same error signature N times
+max_replans = 2         # then the step is abandoned
+
+[agent.big_output]
+tokens = 4000           # a longer output enters the history cut by lines
+
+[agent.checklist]
+# done/pending rows and failed commands close every request; an identical failed command is not run again
+enabled = true
+max_rows = 40
+max_failed = 10
+pinned_tokens = 1500    # the pinned section of warning lines from tool outputs (0 = off)
+
+[agent.error_folders]
+enabled = true          # an error that touches the same entities as an earlier step's error gets that step's errors
+
+[agent.rescue]
+enabled = true          # a reply with no tool call that hits the length cap, or spends min_tokens, is retried once
+min_tokens = 4000
+reasoning_effort = "low"   # sent as reasoning_effort on the retry ("" = not sent)

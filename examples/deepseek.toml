@@ -1,0 +1,27 @@
+# Potator example: DeepSeek API (cloud)
+# Try it: potator check --config examples/deepseek.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# Get a key at https://platform.deepseek.com and put it in your ENVIRONMENT, never in this file:
+#   export DEEPSEEK_API_KEY=...
+# DeepSeek caches repeated prompt prefixes at a lower price: see the README note about cloud prefix caching.
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"        # EDIT: see https://api-docs.deepseek.com for the current model names
+context = 64000
+max_tokens = 2000
+api_key_env = "DEEPSEEK_API_KEY"
+tokenizer = "estimate"
+
+[models.executor]
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+context = 64000
+max_tokens = 4000
+api_key_env = "DEEPSEEK_API_KEY"

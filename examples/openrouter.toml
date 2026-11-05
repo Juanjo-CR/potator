@@ -1,0 +1,34 @@
+# Potator example: OpenRouter (cloud)
+# Try it: potator check --config examples/openrouter.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# Get a key at https://openrouter.ai/keys and put it in your ENVIRONMENT, never in this file:
+#   export OPENROUTER_API_KEY=...
+# Costs money per token. Providers with prompt caching bill a repeated prefix at a lower price; once the history is
+# pruned Potator rebuilds the prompt, which can lose that cache. See "What Potator does not do" in the README.
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "https://openrouter.ai/api/v1"
+model = "deepseek/deepseek-v4.1-flash"    # EDIT: any model id from https://openrouter.ai/models
+context = 64000                         # use less than the model's real window to keep requests cheap
+max_tokens = 2000
+api_key_env = "OPENROUTER_API_KEY"
+tokenizer = "estimate"                  # OpenRouter has no /tokenize
+
+[models.executor]
+base_url = "https://openrouter.ai/api/v1"
+model = "deepseek/deepseek-v4.1-flash"
+context = 64000
+max_tokens = 4000
+api_key_env = "OPENROUTER_API_KEY"
+
+# No embeddings configured: exact-word (BM25) search. OpenRouter also serves embedding models:
+# [embeddings]
+# base_url = "https://openrouter.ai/api/v1"
+# model = "openai/text-embedding-3-small"
+# api_key_env = "OPENROUTER_API_KEY"

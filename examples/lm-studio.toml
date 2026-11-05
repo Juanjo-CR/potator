@@ -1,0 +1,31 @@
+# Potator example: LM Studio
+# Try it: potator check --config examples/lm-studio.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# In LM Studio: load a model, open the "Developer" tab and start the local server (default http://localhost:1234/v1).
+# Load an embedding model too if you want embeddings.
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "http://localhost:1234/v1"
+model = "qwen2.5-7b-instruct"   # EDIT: the identifier shown in LM Studio (`potator check` lists what the server has)
+context = 32768                 # keep it <= the context length you loaded the model with
+max_tokens = 2048
+tokenizer = "estimate"
+
+[models.executor]
+base_url = "http://localhost:1234/v1"
+model = "qwen2.5-7b-instruct"
+context = 32768
+max_tokens = 4096
+
+# Embeddings are optional. Remove this table (or set enabled = false) to search old turns by exact words (BM25) instead.
+[embeddings]
+enabled = true
+base_url = "http://localhost:1234/v1"
+model = "text-embedding-nomic-embed-text-v1.5"
+api_key_env = ""

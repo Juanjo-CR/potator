@@ -1,0 +1,37 @@
+# Potator example: llama.cpp (llama-server)
+# Try it: potator check --config examples/llama-cpp.toml (or copy it over ../config.toml).
+# Edit the values marked EDIT, then:
+#   potator check      (tests every endpoint below)
+#   potator serve
+# Every table not written here takes the defaults of ../config.toml.
+# Start the chat model:   llama-server -m your-model.gguf -c 32768 --port 8080
+# Start embeddings:       llama-server -m Qwen3-Embedding-0.6B-Q8_0.gguf --embedding --port 8082
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "http://localhost:8080/v1"
+model = ""                 # one model per llama-server: no name needed (a llama.cpp router needs the name)
+context = 32000            # keep it <= the -c you started llama-server with
+max_tokens = 3000
+tokenizer = "llamacpp"     # exact token counts through the server's /tokenize
+
+# Agent gear (optional). Same server for both roles; remove [models.planner] to run without a planner.
+[models.planner]
+enabled = false
+base_url = "http://localhost:8080/v1"
+context = 32000
+max_tokens = 8000
+
+[models.executor]
+base_url = "http://localhost:8080/v1"
+context = 32000
+max_tokens = 8000
+
+# Embeddings are optional. Remove this table (or set enabled = false) to search old turns by exact words (BM25) instead.
+[embeddings]
+enabled = true
+base_url = "http://localhost:8082/v1"
+model = ""
+api_key_env = ""

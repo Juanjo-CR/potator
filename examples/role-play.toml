@@ -1,0 +1,39 @@
+# Potator example: long role-play on llama.cpp, with exact-word search (BM25) and no reranker.
+# Copy it over ../config.toml (or run `potator check --config examples/role-play.toml`), then `potator serve`.
+# Every table not written here takes the defaults of ../config.toml.
+#
+# Every value below comes from the config file of ONE measured run: the story-headers run of 2026-10-19, six recall
+# turns on a hand-played role-play session (not published), 4 of 6 correct against a bar of 4
+# (results/long-session-role.md). The BM25 ranking runs of 2026-10-10/11 in the same report are supporting evidence
+# only.
+#   llama-server -m your-model.gguf -c 32768 --port 8080
+[server]
+host = "127.0.0.1"
+port = 8100
+
+[models.reader]
+base_url = "http://localhost:8080/v1"
+context = 32000            # measured: total_window = 32000
+max_tokens = 8000          # measured: output_reserve = 8000
+tokenizer = "llamacpp"     # measured on llama.cpp, exact counts through /tokenize
+
+# No [embeddings] table: the measured run searched by BM25 only (its embeddings were computed but never searched).
+[search]
+method = "bm25"
+query = "last_message"
+# labels of the synthetic test session ("Jugador:", "DM:", "## Escena N"); every BM25 run, this one too, ignored them
+extra_stopwords = ["jugador", "dm", "escena"]
+
+[budget]
+block_tokens = 2500
+n_blocks = 5
+recent_policy = "batch"
+prune_at = 0.0
+prune_keep = 0.5
+
+[memory]
+position = "right_before_last_message"
+style = "story"            # the headers of that run (lab commit 3fcc69a)
+
+[pieces]
+char_threshold = 1600

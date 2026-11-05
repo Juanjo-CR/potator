@@ -1,0 +1,5 @@
+condition,turns,prompt_n_mean,prompt_n_median,prompt_n_sum,cache_n_median,turns_with_cache_n_gt_0,prunings,prompt_n_on_pruning_turn,first_word_median
+before_recent__batch,29,22790,22635,660896,0,0,1,21189,19.9 s
+before_recent__turn_by_turn,30,29202,29192,876073,0,0,0,—,24.3 s
+right_before_last_message__batch,30,13029,13064,390882,9750,30,1,13170,12.7 s
+right_before_last_message__turn_by_turn,30,27590,29171,827696,0,3,0,—,24.1 s

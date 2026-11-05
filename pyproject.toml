@@ -1,0 +1,32 @@
+[project]
+name = "potator"
+version = "0.1.0"
+description = "Context pruning for local and cloud language models behind any OpenAI-compatible API"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+authors = [{name = "Juanjo", email = "juanjo-cr@proton.me"}]
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+potator = "potator.cli:main"
+
+[tool.setuptools]
+packages = ["potator", "potator.proxy", "potator.agent"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests", "tests/proxy"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "PLC0415", "ERA", "C90", "UP", "SIM", "RET"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12

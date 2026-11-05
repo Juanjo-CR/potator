@@ -1,0 +1,7 @@
+unit,score_65_delivery_to_final,playable,delivery_steps_done,valid_80pct,rumination_n_tokens,rescues,prunings,ctx_peak,agent_min,model_swap_s_total_per_step,work_min,analyzer_calls_tokens,unvalidated_selections,reinjections_after_pruning,state
+R3b-planner-s2,24 → 24,no,9/10,yes,0 (0),4,20,27648,184.8,597 / 57,168,33 / 50049,0/12,11,unit time cap
+R3b-query-s2,34 → 34,no,9/11,yes,0 (0),3,18,27868,190.9,170 / 17,182,20 / 40212,0/0,8,unit time cap
+R3b-none-s2,37 → 37,no,12/13,yes,0 (0),1,27,28639,177.4,384 / 27,168,0 / 0,0/0,0,unit time cap
+R3b-planner-s3,2 → 2 → 2,no,1/8,no,4 (64000),15,3,10156,108.6,406 / 35,95,8 / 0,1/4,0,two-correction cap
+R3b-query-s3,58 → 58,no,6/9,no,0 (0),2,18,32614,176.1,366 / 39,167,20 / 69674,0/0,10,unit time cap
+R3b-none-s3,51 → 54,no,9/13,no,0 (0),4,22,27895,176.1,320 / 25,168,0 / 0,0/0,0,unit time cap
