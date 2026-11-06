@@ -72,6 +72,16 @@ def _ruminated(answer: dict, settings: dict) -> bool:
     return not msg.get("tool_calls") and (cut or used >= settings["rescue"]["min_tokens"])
 
 
+def _parses(tc: dict) -> bool:
+    """Whether a tool call's arguments are JSON. llama.cpp parses the arguments of every tool call in the history and
+    answers HTTP 500 to the whole request if one does not parse, so such a call must never enter the history."""
+    try:
+        json.loads(tc["function"].get("arguments") or "{}")
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
 class Run:
     """One run of the loop; run_agent() is the public entry point."""
 
@@ -88,7 +98,7 @@ class Run:
         self.state = AgentState(task, plan, settings, estimate)
         self.tools = [BASH, STEP_DONE] if plan else [BASH]
         self.opening, self.history = self.state.opening(), []
-        self.calls = self.prunes = self.nudges = 0
+        self.calls = self.prunes = self.nudges = self.truncated = self.cut_streak = 0
 
     def messages(self) -> list[dict]:
         msgs = [
@@ -100,7 +110,7 @@ class Run:
             msgs.append({"role": "user", "content": self.state.checklist()})
         return msgs
 
-    def ask(self) -> dict:
+    def ask(self) -> tuple[dict, str | None]:
         msgs = self.messages()
         answer = complete(self.executor, msgs, self.tools, self.client)
         if self.s["rescue"]["enabled"] and _ruminated(answer, self.s):
@@ -108,7 +118,7 @@ class Run:
             effort = self.s["rescue"]["reasoning_effort"] or None
             answer = complete(self.executor, msgs, self.tools, self.client, reasoning_effort=effort)
             self.state.events.append(dict(kind="rescue", call=len(self.state.calls)))
-        return answer["choices"][0]["message"]
+        return answer["choices"][0]["message"], answer["choices"][0].get("finish_reason")
 
     def reopen(self, report: str, label: str) -> None:
         self.prunes += 1
@@ -173,8 +183,17 @@ class Run:
     def loop(self) -> dict:
         ended, final = "cap", ""
         while self.calls < self.s["executor"]["max_calls"]:
-            reply = self.ask()
+            reply, finish = self.ask()
             tcs = reply.get("tool_calls") or []
+            if tcs and (finish == "length" or not all(_parses(tc) for tc in tcs)):
+                self.truncated += 1  # the reply is dropped: nothing of it is run or kept
+                self.cut_streak += 1
+                if self.cut_streak > MAX_NUDGES:
+                    ended = "abandoned"
+                    break
+                self.history.append({"role": "user", "content": t("truncated")})
+                continue
+            self.cut_streak = 0
             if not tcs:
                 if not self.state.plan:
                     ended, final = "done", reply.get("content") or ""
@@ -208,6 +227,7 @@ class Run:
             "plan": [vars(s) for s in st.plan or []],
             "abandoned": st.abandoned,
             "events": st.events,
+            "truncated_calls": self.truncated,
         }
 
 
@@ -220,7 +240,8 @@ def run_agent(
     log: Callable[[str], None] = lambda _: None,
 ) -> dict:
     """Runs `task`; returns {"final", "ended": "done"|"cap"|"abandoned", "calls", "prunes", "plan", "abandoned",
-    "events"}."""
+    "events", "truncated_calls"}. `truncated_calls` counts replies whose tool calls were cut at the length limit or
+    were not JSON: they are not run and not kept in the history (more than 3 in a row end the run as "abandoned")."""
     warnings.warn(
         "potator.agent is EXPERIMENTAL and unevaluated; the published agent results came from another "
         "harness (see the README).",

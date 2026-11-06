@@ -16,6 +16,22 @@ were not measured: the first round was blocked by its harness, and in the repeti
 two different batches, ended at 37 (R3b-none, seed 2) and at 61 (27Cp, seed 2, round 2), a gap larger than any effect
 sought.
 
+## Later finding (2026-11-06)
+
+An autopsy of the logs found a fault in the lab's harness. When a tool call of the executor was cut at the 16,000-token
+length limit, the harness kept the call, with its broken JSON arguments, in the history; from then on every request
+failed at once with HTTP 500 ("Failed to parse tool call arguments as JSON"), which ends a run as given up. In the
+repetition above (2026-11-04) it ended both correction passes of R3b-planner-s3, whose delivery had already collapsed
+from real rumination. In a later run of the same analyzer comparison (2026-11-05 to 2026-11-06, not reported here) it
+caused the early collapse of 5 of its 8 deliveries, which were all of its early collapses. Across both batches, 5 of the
+6 early delivery collapses and 16 of the 18 given-up runs came from this fault of the lab's harness, not from the model
+or the analyzer.
+
+The 37-against-61 gap above is not touched by it: neither unit gave up, and the R3b-none-s2 logs hold no cut call. The
+broader reading that noise between replicates is larger than the effect is affected: in the later run 5 of the 8
+deliveries collapsed from this fault, so part of the spread measured with this harness is the harness's own. H3 is still
+not measured. `potator/agent/` drops such replies since 0.1.1 (see the README).
+
 ## Setup
 
 - One task: a single-file pixel-art fighting game, written from scratch, then up to two correction passes fed with the

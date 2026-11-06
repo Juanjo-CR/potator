@@ -6,7 +6,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 class FakeAPI:
-    def __init__(self, models=None, chat_replies=None, tokenize=False, require_key=None, embed_dim=3, rerank=True):
+    def __init__(
+        self,
+        models=None,
+        chat_replies=None,
+        tokenize=False,
+        require_key=None,
+        embed_dim=3,
+        rerank=True,
+        strict_tool_args=False,
+    ):
+        self.strict_tool_args = strict_tool_args  # like llama.cpp: HTTP 500 if a past tool call is not JSON
         self.models = models if models is not None else [{"id": "fake-model", "context_length": 32768}]
         self.replies = list(chat_replies or [])
         self.tokenize, self.require_key, self.embed_dim, self.rerank = tokenize, require_key, embed_dim, rerank
@@ -47,6 +57,8 @@ class FakeAPI:
         if (method, path) == ("GET", "/v1/models"):
             return 200, {"data": self.models}
         if (method, path) == ("POST", "/v1/chat/completions"):
+            if self.strict_tool_args and not all(_json_ok(a) for a in _tool_args(body["messages"])):
+                return 500, {"error": {"code": 500, "message": "Failed to parse tool call arguments as JSON"}}
             return self.chat_answer()
         if (method, path) == ("POST", "/v1/embeddings"):
             return 200, {
@@ -80,3 +92,15 @@ class FakeAPI:
 
     def paths(self, path):
         return [r for r in self.requests if r["path"] == path]
+
+
+def _tool_args(messages):
+    return [tc["function"].get("arguments") or "{}" for m in messages for tc in m.get("tool_calls") or []]
+
+
+def _json_ok(text):
+    try:
+        json.loads(text)
+    except ValueError:
+        return False
+    return True

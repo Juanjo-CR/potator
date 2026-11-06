@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.1.1] - 2026-11-06
+
+### Fixed
+- The agent gear kept a tool call cut at the length limit (or with arguments that are not JSON) in the history; with
+  llama.cpp every later request then failed with HTTP 500 and the run died. Such a reply is now dropped without running
+  it, the executor is told its command was not run, and `run_agent` returns the count as `truncated_calls`; more than
+  3 in a row end the run as "abandoned".
+
 ## [0.1.0] - first public release
 
 ### Added

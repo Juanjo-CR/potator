@@ -169,6 +169,61 @@ def test_rumination_is_rescued_once_with_low_effort(tmp_path):
     assert "reasoning_effort" not in chats(executor)[2]
 
 
+CUT_ARGS = '{"command": "cat > game.html << \'EOF\'\\n<html>\\n<body>\\n<canvas'  # cut mid-string: not JSON
+
+
+def bad_call(args, i=0, finish="length"):
+    return {
+        "role": "assistant",
+        "content": "",
+        "finish_reason": finish,
+        "tool_calls": [{"id": f"x{i}", "type": "function", "function": {"name": "bash", "arguments": args}}],
+    }
+
+
+def run_strict(tmp_path, replies):
+    """A run against a fake server that, like llama.cpp, answers HTTP 500 to any request whose history holds a tool
+    call with arguments that are not JSON."""
+    executor, cmds = FakeAPI(chat_replies=replies, strict_tool_args=True), []
+    try:
+        res = run_agent("Go", config(tmp_path, executor), shell(cmds))
+    finally:
+        executor.close()
+    return res, cmds, chats(executor)
+
+
+def notice_and_valid_history(body):
+    for m in body["messages"]:
+        for tc in m.get("tool_calls") or []:
+            json.loads(tc["function"]["arguments"])  # raises on a broken call left in the history
+    return any(m["role"] == "user" and "was NOT run" in m["content"] for m in body["messages"])
+
+
+def test_a_tool_call_cut_at_the_length_limit_stays_out_of_the_history(tmp_path):
+    reply_after = [call("echo go", 1), {"role": "assistant", "content": "done"}]
+    res, cmds, bodies = run_strict(tmp_path, [bad_call(CUT_ARGS), *reply_after])
+    assert res["ended"] == "done" and res["final"] == "done" and cmds == ["echo go"] and len(bodies) == 3
+    assert notice_and_valid_history(bodies[1]) and not any(m["role"] == "assistant" for m in bodies[1]["messages"])
+    assert "chunks of at most 150 lines" in bodies[1]["messages"][2]["content"]
+    assert notice_and_valid_history(bodies[2]) and res["truncated_calls"] == 1
+
+
+def test_tool_call_arguments_that_are_not_json_stay_out_of_the_history(tmp_path):
+    reply_after = [call("echo go", 1), {"role": "assistant", "content": "done"}]
+    res, cmds, bodies = run_strict(tmp_path, [bad_call("not json", finish="tool_calls"), *reply_after])
+    assert res["ended"] == "done" and cmds == ["echo go"] and res["truncated_calls"] == 1
+    assert notice_and_valid_history(bodies[1]) and not any(m["role"] == "assistant" for m in bodies[1]["messages"])
+
+
+def test_truncated_calls_are_counted_and_a_run_of_them_ends_it(tmp_path):
+    res, cmds, _ = run_strict(tmp_path, [bad_call(CUT_ARGS, 1), call("echo a", 2), bad_call(CUT_ARGS, 3)])
+    assert res["truncated_calls"] == 2 and cmds == ["echo a"] and res["ended"] == "done"
+    res, cmds, bodies = run_strict(tmp_path, [bad_call(CUT_ARGS, i) for i in range(10)])
+    assert res["ended"] == "abandoned" and res["truncated_calls"] == 4 and cmds == [] and len(bodies) == 4
+    res, _, _ = run_strict(tmp_path, [call("echo a", 1), {"role": "assistant", "content": "done"}])
+    assert res["truncated_calls"] == 0
+
+
 def test_run_agent_refuses_without_run_command_or_executor(tmp_path):
     with pytest.raises(ConfigError, match="run_command"):
         run_agent("x", tmp_path / "missing.toml")

@@ -67,6 +67,10 @@ TEXTS = {
         "Your reasoning used the output budget without acting. Act now: call a tool (write long files in pieces; "
         "do not draft them in your reasoning)."
     ),
+    "truncated": (
+        "Your last command was cut at the length limit and was NOT run. Write files in chunks of at most 150 lines "
+        "(several `cat >>` calls) and think less before writing."
+    ),
     "invalid_plan": "That was not a valid plan ({err}). Reply with only the JSON object.",
     "replan": (
         "TASK:\n{task}\n\nCURRENT PLAN:\n{plan}\n\nThe executor is stuck at step {n}: {reason}.\n\n"

@@ -149,6 +149,12 @@ throwaway VM): the model can write any command. The published agent results ([re
 come from the lab's harness, which is not in this repository. `potator/agent/` implements the same design generically;
 it is tested against fake servers and has never been run on a benchmark.
 
+**Fixed in 0.1.1.** In 0.1.0 a tool call cut at the length limit, or one whose arguments were not JSON, was kept in the
+history, and from then on llama.cpp answered every request with HTTP 500 ("Failed to parse tool call arguments as
+JSON"), so the run died. Such a reply is now dropped without running it, the executor is told to write in smaller
+chunks, and `run_agent` counts it in `truncated_calls`. The measured agent results do not change: they come from the
+lab's harness, which had the same fault (see the [later finding](results/agent-gear.md#later-finding-2026-11-06)).
+
 | Piece of the measured arm (structure + pruning) | In `potator/agent/` |
 |---|---|
 | plan from the planner (`goal`, `requires`, `guidelines`, `expected`), validated | yes |
@@ -166,6 +172,7 @@ it is tested against fake servers and has never been run on a benchmark.
 | per-entity table of actions | not included (the checklist rows cover them) |
 | final phase with its own tool-call cap | not included (the run ends at the last `step_done`) |
 | only the first tool call of a reply executed | differs: every tool call is executed |
+| a tool call cut at the length limit kept in the history | differs: dropped and not run (see "Fixed in 0.1.1") |
 
 ## Install and tests
 
@@ -345,6 +352,13 @@ red, una máquina virtual desechable): el modelo puede escribir cualquier comand
 `potator/agent/` implementa el mismo diseño de forma genérica; está probado contra servidores falsos y nunca se ha
 ejecutado en un benchmark.
 
+**Corregido en 0.1.1.** En 0.1.0 una llamada a herramienta cortada en el tope de longitud, o con argumentos que no eran
+JSON, se quedaba en el historial, y desde ese momento llama.cpp respondía HTTP 500 a todas las peticiones ("Failed to
+parse tool call arguments as JSON") y la ejecución moría. Ahora esa respuesta se descarta sin ejecutarla, se pide al
+ejecutor que escriba en trozos más pequeños y `run_agent` la cuenta en `truncated_calls`. Los resultados de agente
+medidos no cambian: salen del arnés del laboratorio, que tenía el mismo fallo (ver el [hallazgo
+posterior](results/agent-gear.md#later-finding-2026-11-06)).
+
 | Pieza del brazo medido (estructura + poda) | En `potator/agent/` |
 |---|---|
 | plan del planificador (`goal`, `requires`, `guidelines`, `expected`), validado | sí |
@@ -362,6 +376,7 @@ ejecutado en un benchmark.
 | tabla de acciones por entidad | no incluido (las filas de la lista de control las cubren) |
 | fase final con su propio tope de llamadas | no incluido (la ejecución termina en el último `step_done`) |
 | solo se ejecuta la primera llamada a herramienta de cada respuesta | distinto: se ejecutan todas |
+| una llamada a herramienta cortada en el tope de longitud se queda en el historial | distinto: se descarta y no se ejecuta (ver «Corregido en 0.1.1») |
 
 ## Instalación y tests
 
