@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.1.2] — Unreleased
+
+### Fixed
+- `results/agent-gear.md`, `results/agent-gear-early.md` and the README mark the published agent runs that the 0.1.1
+  fault also hit in the lab harness: two correction passes each of 27Cs-s2, R3b-planner-s3 and SMASH-PRO 27Cp, three
+  passes of round 3, and the rescues that retried HTTP errors. No number was removed. 27Cb's 2.0/65 is not affected.
+
 ## [0.1.1] - 2026-11-06
 
 ### Fixed

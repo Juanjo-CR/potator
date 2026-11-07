@@ -58,6 +58,16 @@ All bars and predictions were written before each run; who wrote them is in each
 | [Agent gear](results/agent-gear.md): local setup against cloud on the game | none | After one polish run the local setup reached 63/65, playable; Grok 4.7 (cloud) 64/65, playable; one game, one seed each | – |
 | [Agent gear](results/agent-gear.md): does a code analyzer help? | > 3 points | one valid unit per arm | not measured |
 
+## Known issue in earlier agent results
+
+The lab harness behind the agent results had the fault fixed in 0.1.1
+([issue #1](https://github.com/Juanjo-CR/potator/issues/1)): a tool call cut at a length limit stayed in the history,
+and llama.cpp then refused every later request with HTTP 500. In the game benches it ended 6 of the 8 given-up runs:
+two correction passes of 27Cs-s2, two of R3b-planner-s3 ([agent-gear.md](results/agent-gear.md)) and two of 27Cp
+in SMASH-PRO ([agent-gear-early.md](results/agent-gear-early.md)). The simulated-server benches and Smash Pixel hold no
+cut tool call. No number was removed; each report marks the affected cells. The 2.0/65 of no Potator does not come from
+this fault, so "both above no Potator" holds; the 58.0 against 61.5 comparison is still a "no".
+
 ## How it was measured
 
 One machine with an RTX 5070 Ti (16 GB) and an RTX 3060 (12 GB), llama.cpp b10683 where recorded. Local models:
@@ -257,6 +267,17 @@ Detalle en [`results/`](results/) (en inglés).
 | [Marcha de agente](results/agent-gear.md): estructura + poda, solo estructura, sin Potator; 2 semillas | solo estructura a 3 puntos o menos de estructura + poda, ambas por encima de sin Potator | 58,0, 61,5 y 2,0 de 65; pico de contexto 27,7k con poda frente a 35,3k–40,6k de 40,96k sin ella | no: no se ve que la poda ayude |
 | [Marcha de agente](results/agent-gear.md): local frente a nube en el juego | ninguno | Tras una pasada de pulido el montaje local llegó a 63/65, jugable; Grok 4.7 (nube) 64/65, jugable; un juego, una semilla cada uno | – |
 | [Marcha de agente](results/agent-gear.md): ¿ayuda un analizador de código? | > 3 puntos | una unidad válida por brazo | no medido |
+
+## Problema conocido en resultados anteriores de la marcha de agente
+
+El arnés del laboratorio del que salen los resultados de agente tenía el fallo corregido en 0.1.1
+([issue #1](https://github.com/Juanjo-CR/potator/issues/1)): una llamada a herramienta cortada en un tope de longitud
+se quedaba en el historial y llama.cpp rechazaba después todas las peticiones con HTTP 500. En los bancos del juego
+terminó 6 de las 8 ejecuciones abandonadas: dos pasadas de corrección de 27Cs-s2, dos de R3b-planner-s3
+([agent-gear.md](results/agent-gear.md)) y dos de 27Cp en SMASH-PRO ([agent-gear-early.md](results/agent-gear-early.md)).
+Los bancos del servidor simulado y Smash Pixel no tienen ninguna llamada cortada. No se ha quitado ninguna cifra; cada
+informe marca las celdas afectadas. El 2,0/65 de sin Potator no viene de este fallo, así que «ambas por encima de sin
+Potator» se sostiene; la comparación 58,0 frente a 61,5 sigue siendo un «no».
 
 ## Cómo se midió
 

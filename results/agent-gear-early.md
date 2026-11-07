@@ -17,6 +17,20 @@ In the cloud, DeepSeek V4.1 Flash with the full history cost less and finished s
 that compared them. In the game benches, the first checker never pressed a key: its 43/43 scores do not mean that the
 game could be played. The later checker, which plays with a real keyboard, is the one in [agent-gear.md](agent-gear.md).
 
+## Correction (2026-11-07)
+
+The v1.0 harness had the fault fixed in `potator/agent/` 0.1.1 (see the [later
+finding](agent-gear.md#later-finding-2026-11-06)): a tool call cut at the length limit stayed in the history, and
+llama.cpp then refused every request with HTTP 500. A scan of the traces of these benches found it in one arm. No number
+was removed; the row it touches is marked.
+
+- SMASH-PRO, 27Cp: correction passes 1 and 2 ended by the fault. In each, a tool call was cut at the 16,000-token cap,
+  the next 8 requests failed with HTTP 500, 4 rescues retried those errors, and the pass ended as given up. The 55 was
+  reached in pass 1 before the cut; pass 3 ended at the 5-hour cap with 55.
+- Not affected: SMASH-PRO 27Cb (no cut tool call in its 6 attempts), the DeepSeek and Grok runs, Smash Pixel (9 runs)
+  and the simulated-server benches v0.8 to v1.0 (213 runs with traces): none of their traces holds a tool call cut at
+  the length limit, so the fault could not occur.
+
 ## Setup
 
 - Battery: a simulated server with seven services (web, api, db, cache, queue, cron, metrics) inside a rootless Podman
@@ -104,7 +118,7 @@ SMASH-PRO (one seed; 59 criteria, 7 of them played with a real keyboard; playabl
 |---|---|---|---|---|
 | A | DeepSeek V4.1 Flash | 57 → 59 | 7 → 7 | 64, no (falls through the ground) |
 | A | Grok 4.7 | 58 → 58 (spending cap, no correction) | 7 → 7 | 64, yes |
-| 27Cp | 27B + Coder, G+ | 46 → 55 | 1 → 7 | 59, no |
+| 27Cp[^fault] | 27B + Coder, G+ | 46 → 55 | 1 → 7 | 59, no |
 | 27Cb | 27B + Coder, full history | 2 → 2 | 0 → 0 | 2, no |
 
 The /65 re-scoring is the checker of [agent-gear.md](agent-gear.md). DeepSeek spent 0.421 USD and 97 minutes, Grok
@@ -137,3 +151,5 @@ with no tool call, cut at the length limit; the other ended with a text reply. N
   four.
 - The 9B is a third-party fine-tune; the Coder runs on a test build of llama.cpp. Details in
   [setup.md](../docs/setup.md).
+
+[^fault]: Correction passes 1 and 2 ended by the harness fault; see [Correction (2026-11-07)](#correction-2026-11-07).

@@ -32,6 +32,31 @@ broader reading that noise between replicates is larger than the effect is affec
 deliveries collapsed from this fault, so part of the spread measured with this harness is the harness's own. H3 is still
 not measured. `potator/agent/` drops such replies since 0.1.1 (see the README).
 
+## Correction (2026-11-07)
+
+A scan of every trace behind this report and [agent-gear-early.md](agent-gear-early.md) found the same fault in more
+runs than the finding above lists. Its cause is also confirmed: llama-server, sent a history that holds a tool call
+with broken arguments, answered HTTP 500 "Failed to parse tool call arguments as JSON" in 7 ms, before generating. No
+number below was removed; the cells it touches are marked.
+
+- 27Cs-s2, correction passes 1 and 2 (60 and 62): in each pass the executor's tool call was cut where prompt plus reply
+  reached the 40,960-token context (not at the 16,000-token cap); the next 8 requests failed with HTTP 500 and the pass
+  ended as given up. The 4 rescues of pass 1 and 4 of the 5 of pass 2 (column `rescues` of the CSV) were retries of
+  those errors, not of ruminations. The delivery (55) gave up for another reason: its last 8 replies were cut by the
+  same context ceiling, with no tool call.
+- R3b-planner-s3: 8 of its 15 rescues were retries of HTTP errors, all in its two correction passes.
+- R3-query and R3-none (round 3): the fault ended 1 and 2 passes of the round-3 harness, where each pass is a new
+  conversation. Their scores come from the block at the first step described under Numbers.
+- Not affected: 27Cb has no cut tool call and no HTTP 500 in its 6 attempts. Each attempt ran 0 to 2 short shell
+  commands and then one 16,000-token reply with no tool call, which ended it; the harness gave the rumination rescue
+  only to the structured arms, so that first cut reply ended every 27Cb attempt. 27Cp, C-pulido, 27Cs-s3 and the other
+  R3b units have no cut call followed by an error.
+
+What this changes: 27Cb's 2/65 does not come from the fault, so "both above no Potator" still holds, with the caveat
+that no Potator also meant no rescue. H2 stays not met. 27Cs-s2's 60 and 62 are what passes ended early by the fault
+reached; whether full passes would have scored higher or lower is not known. "Every 27Cs attempt ended by giving up or
+overflowing" still holds, and 2 of its 3 give-ups were the fault after a call cut at the context ceiling.
+
 ## Setup
 
 - One task: a single-file pixel-art fighting game, written from scratch, then up to two correction passes fed with the
@@ -79,17 +104,17 @@ with all 21 columns, is in [data/agent-gear-curve.csv](data/agent-gear-curve.csv
 |---|---|---|---|---|
 | C-pulido | 59 (start) → 63 → 61 | yes | 27582 | 10 / 10 |
 | 27Cp-s2 | 36 → 61 | yes | 27752 | 9 / 9 |
-| 27Cs-s2 | 55 → 60 → 62 | yes | 40020 | 0 / 0 / 0 |
+| 27Cs-s2[^fault] | 55 → 60 → 62 | yes | 40020 | 0 / 0 / 0 |
 | 27Cb-s2 | 2 → 2 → 2 | no | 6674 | 0 / 0 / 0 |
 | 27Cp-s3 | 52 → 55 | yes | 27700 | 18 / 4 |
 | 27Cs-s3 | 46 → 56 → 61 | yes | 40631 | 0 / 0 / 0 |
 | 27Cb-s3 | 2 → 2 → 2 | no | 7039 | 0 / 0 / 0 |
-| R3-query (round 3) | 8 → 9 | no | 27289 | 1 / 0 |
+| R3-query (round 3)[^fault] | 8 → 9 | no | 27289 | 1 / 0 |
 
 In round 3 the three variants stayed at their first step because of a fault in the harness. With the checker fixed
 they score R3-map 7, R3-query 9 and R3-none 2 of 65.
 
-Every 27Cb attempt is one reply of 16,000 tokens cut at the length limit. Still failing at the end: three or four
+Every 27Cb attempt is one reply of 16,000 tokens cut at the length limit[^cb]. Still failing at the end: three or four
 balance criteria in every playable unit; also "heavy knockback" (polish run, 27Cp seed 3), "zoner range" (27Cp seed 2),
 and knockback scaling for all four characters plus one combo (27Cp seed 3). 27Cb fails all but 2.
 
@@ -101,7 +126,7 @@ tokens in [data/agent-gear-analyzer-tokens.csv](data/agent-gear-analyzer-tokens.
 | R3b-planner-s2 | 24 → 24 | no | 9/10 | yes | 20 | 33 / 50049 |
 | R3b-query-s2 | 34 → 34 | no | 9/11 | yes | 18 | 20 / 40212 |
 | R3b-none-s2 | 37 → 37 | no | 12/13 | yes | 27 | 0 / 0 |
-| R3b-planner-s3 | 2 → 2 → 2 | no | 1/8 | no | 3 | 8 / 0 |
+| R3b-planner-s3[^fault] | 2 → 2 → 2 | no | 1/8 | no | 3 | 8 / 0 |
 | R3b-query-s3 | 58 → 58 | no | 6/9 | no | 18 | 20 / 69674 |
 | R3b-none-s3 | 51 → 54 | no | 9/13 | no | 22 | 0 / 0 |
 
@@ -141,3 +166,6 @@ invalid). The executor got the selected code back after a pruning 29 times.
 - Two frame-time criteria depend on the machine's load during the run.
 - The round-3 harness differed from 27Cp in several ways (planner temperature 0.2, no end guard, no director, quick
   checks between steps), so round 3 against 27Cp mixes all of them.
+
+[^fault]: Partly ended by the harness fault; see [Correction (2026-11-07)](#correction-2026-11-07).
+[^cb]: After 0 to 2 short shell commands; see [Correction (2026-11-07)](#correction-2026-11-07).
