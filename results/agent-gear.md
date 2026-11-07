@@ -37,7 +37,7 @@ not measured. `potator/agent/` drops such replies since 0.1.1 (see the README).
 A scan of every trace behind this report and [agent-gear-early.md](agent-gear-early.md) found the same fault in more
 runs than the finding above lists. Its cause is also confirmed: llama-server, sent a history that holds a tool call
 with broken arguments, answered HTTP 500 "Failed to parse tool call arguments as JSON" in 7 ms, before generating. No
-number below was removed; the cells it touches are marked.
+number below was removed; the cells it touches are marked, and the CSVs flag the affected rows in a column `issue_1`.
 
 - 27Cs-s2, correction passes 1 and 2 (60 and 62): in each pass the executor's tool call was cut where prompt plus reply
   reached the 40,960-token context (not at the 16,000-token cap); the next 8 requests failed with HTTP 500 and the pass
@@ -98,7 +98,7 @@ The three broken copies also fail three or four balance criteria. Four games of 
 characters cannot reach the platforms); 27Cb 2/65.
 
 One row per unit: round 1 (polish run), round 2 (seeds 2 and 3) and the only scored unit of round 3. Every attempt,
-with all 21 columns, is in [data/agent-gear-curve.csv](data/agent-gear-curve.csv).
+with all 22 columns, is in [data/agent-gear-curve.csv](data/agent-gear-curve.csv).
 
 | Unit | Score /65, delivery → final | Playable at the end | Context peak (highest attempt) | Prunings per attempt |
 |---|---|---|---|---|

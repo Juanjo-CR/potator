@@ -1,22 +1,22 @@
-unit,attempt,state,part_43,part_7,part_9,part_6,total_65,playable,regressions,agent_min,bash_calls,requests,ctx_peak,rumination_n_tokens,rescues,panic,prunings,over_context_events,model_swaps,model_load_s
-C-pulido,start,–,41,7,8,3,59,no,–,–,–,–,–,–,–,–,–,–,–,–
-C-pulido,1,final text,42,7,8,6,63,yes,1,39.9,74,83,27582,0 (0),0,–,10,0,10,145.1
-C-pulido,2,final text,40,7,8,6,61,yes,2,34.4,60,68,18804,0 (0),0,–,10,0,10,138.9
-27Cp-s2,0 (delivery),final text,19,6,6,5,36,no,0,86.1,62,73,26821,0 (0),2,–,9,0,6,78.6
-27Cp-s2,1,time cap,40,7,8,6,61,yes,2,91.1,108,114,27752,0 (0),1,–,9,0,8,109.8
-27Cs-s2,0 (delivery),gave up,41,5,7,2,55,no,0,65.0,33,48,40020,0 (0),6,–,0,4,8,116.0
-27Cs-s2,1,gave up,40,7,7,6,60,yes,2,30.0,26,38,37625,0 (0),4,–,0,1,8,111.7
-27Cs-s2,2,gave up,40,7,9,6,62,yes,0,32.8,26,38,35276,0 (0),5,–,0,1,8,107.8
-27Cb-s2,0 (delivery),cut at the length limit,2,0,0,0,2,no,0,8.5,0,1,4360,1 (16000),0,–,0,0,0,0.0
-27Cb-s2,1,cut at the length limit,2,0,0,0,2,no,0,10.2,1,2,6674,1 (16000),0,–,0,0,0,0.0
-27Cb-s2,2,cut at the length limit,2,0,0,0,2,no,0,10.8,1,2,6639,1 (16000),0,–,0,0,0,0.0
-27Cp-s3,0 (delivery),time cap,35,7,8,2,52,no,0,152.0,152,162,27700,0 (0),3,–,18,0,10,137.9
-27Cp-s3,1,time cap,34,7,8,6,55,yes,1,24.7,27,28,19395,0 (0),0,–,4,0,6,82.5
-27Cs-s3,0 (delivery),over the context,35,3,7,1,46,no,0,52.8,31,39,36776,0 (0),2,–,0,1,2,28.2
-27Cs-s3,1,over the context,35,7,8,6,56,yes,1,37.0,28,30,39070,0 (0),1,–,0,1,2,29.3
-27Cs-s3,2,over the context,39,7,9,6,61,yes,1,31.0,27,33,40631,0 (0),4,–,0,2,2,29.4
-27Cb-s3,0 (delivery),cut at the length limit,2,0,0,0,2,no,0,8.5,1,2,5059,1 (16000),0,–,0,0,0,0.0
-27Cb-s3,1,cut at the length limit,2,0,0,0,2,no,0,9.5,2,3,7039,1 (16000),0,–,0,0,0,0.0
-27Cb-s3,2,cut at the length limit,2,0,0,0,2,no,0,9.7,2,3,6750,1 (16000),0,–,0,0,0,0.0
-R3-query,0 (delivery),incomplete: correction-pass cap,6,2,0,0,8,no,0,96.8,129,143,27289,0 (0),0,0,1,0,14,167.4
-R3-query,1,incomplete: clock cap,6,3,0,0,9,no,0,85.1,69,75,25172,3 (35838),0,0,0,0,6,72.5
+unit,attempt,state,part_43,part_7,part_9,part_6,total_65,playable,regressions,agent_min,bash_calls,requests,ctx_peak,rumination_n_tokens,rescues,panic,prunings,over_context_events,model_swaps,model_load_s,issue_1
+C-pulido,start,–,41,7,8,3,59,no,–,–,–,–,–,–,–,–,–,–,–,–,no
+C-pulido,1,final text,42,7,8,6,63,yes,1,39.9,74,83,27582,0 (0),0,–,10,0,10,145.1,no
+C-pulido,2,final text,40,7,8,6,61,yes,2,34.4,60,68,18804,0 (0),0,–,10,0,10,138.9,no
+27Cp-s2,0 (delivery),final text,19,6,6,5,36,no,0,86.1,62,73,26821,0 (0),2,–,9,0,6,78.6,no
+27Cp-s2,1,time cap,40,7,8,6,61,yes,2,91.1,108,114,27752,0 (0),1,–,9,0,8,109.8,no
+27Cs-s2,0 (delivery),gave up,41,5,7,2,55,no,0,65.0,33,48,40020,0 (0),6,–,0,4,8,116.0,no
+27Cs-s2,1,gave up,40,7,7,6,60,yes,2,30.0,26,38,37625,0 (0),4,–,0,1,8,111.7,yes
+27Cs-s2,2,gave up,40,7,9,6,62,yes,0,32.8,26,38,35276,0 (0),5,–,0,1,8,107.8,yes
+27Cb-s2,0 (delivery),cut at the length limit,2,0,0,0,2,no,0,8.5,0,1,4360,1 (16000),0,–,0,0,0,0.0,no
+27Cb-s2,1,cut at the length limit,2,0,0,0,2,no,0,10.2,1,2,6674,1 (16000),0,–,0,0,0,0.0,no
+27Cb-s2,2,cut at the length limit,2,0,0,0,2,no,0,10.8,1,2,6639,1 (16000),0,–,0,0,0,0.0,no
+27Cp-s3,0 (delivery),time cap,35,7,8,2,52,no,0,152.0,152,162,27700,0 (0),3,–,18,0,10,137.9,no
+27Cp-s3,1,time cap,34,7,8,6,55,yes,1,24.7,27,28,19395,0 (0),0,–,4,0,6,82.5,no
+27Cs-s3,0 (delivery),over the context,35,3,7,1,46,no,0,52.8,31,39,36776,0 (0),2,–,0,1,2,28.2,no
+27Cs-s3,1,over the context,35,7,8,6,56,yes,1,37.0,28,30,39070,0 (0),1,–,0,1,2,29.3,no
+27Cs-s3,2,over the context,39,7,9,6,61,yes,1,31.0,27,33,40631,0 (0),4,–,0,2,2,29.4,no
+27Cb-s3,0 (delivery),cut at the length limit,2,0,0,0,2,no,0,8.5,1,2,5059,1 (16000),0,–,0,0,0,0.0,no
+27Cb-s3,1,cut at the length limit,2,0,0,0,2,no,0,9.5,2,3,7039,1 (16000),0,–,0,0,0,0.0,no
+27Cb-s3,2,cut at the length limit,2,0,0,0,2,no,0,9.7,2,3,6750,1 (16000),0,–,0,0,0,0.0,no
+R3-query,0 (delivery),incomplete: correction-pass cap,6,2,0,0,8,no,0,96.8,129,143,27289,0 (0),0,0,1,0,14,167.4,yes
+R3-query,1,incomplete: clock cap,6,3,0,0,9,no,0,85.1,69,75,25172,3 (35838),0,0,0,0,6,72.5,no

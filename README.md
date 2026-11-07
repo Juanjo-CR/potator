@@ -65,8 +65,11 @@ The lab harness behind the agent results had the fault fixed in 0.1.1
 and llama.cpp then refused every later request with HTTP 500. In the game benches it ended 6 of the 8 given-up runs:
 two correction passes of 27Cs-s2, two of R3b-planner-s3 ([agent-gear.md](results/agent-gear.md)) and two of 27Cp
 in SMASH-PRO ([agent-gear-early.md](results/agent-gear-early.md)). The simulated-server benches and Smash Pixel hold no
-cut tool call. No number was removed; each report marks the affected cells. The 2.0/65 of no Potator does not come from
-this fault, so "both above no Potator" holds; the 58.0 against 61.5 comparison is still a "no".
+cut tool call. No number was removed; each report marks the affected cells, and the CSVs in `results/data/` flag the
+affected rows in a column `issue_1`. The 2.0/65 of no Potator does not come from this fault: its runs hold no cut tool
+call. That arm had no rumination rescue either (the lab harness gave it only to the arms with structure,
+`agente.py:411`), so "both above no Potator" compares structure plus rescue against neither. H2 is still not met:
+pruning did not raise the score (58.0 with pruning, 61.5 with structure alone).
 
 ## How it was measured
 
@@ -162,8 +165,10 @@ it is tested against fake servers and has never been run on a benchmark.
 **Fixed in 0.1.1.** In 0.1.0 a tool call cut at the length limit, or one whose arguments were not JSON, was kept in the
 history, and from then on llama.cpp answered every request with HTTP 500 ("Failed to parse tool call arguments as
 JSON"), so the run died. Such a reply is now dropped without running it, the executor is told to write in smaller
-chunks, and `run_agent` counts it in `truncated_calls`. The measured agent results do not change: they come from the
-lab's harness, which had the same fault (see the [later finding](results/agent-gear.md#later-finding-2026-11-06)).
+chunks, and `run_agent` counts it in `truncated_calls`. Most of the measured agent results do not change. They come
+from the lab's harness, which had the same fault; the runs it hit are listed in
+[Known issue in earlier agent results](#known-issue-in-earlier-agent-results) (see also the
+[later finding](results/agent-gear.md#later-finding-2026-11-06)).
 
 | Piece of the measured arm (structure + pruning) | In `potator/agent/` |
 |---|---|
@@ -276,8 +281,11 @@ se quedaba en el historial y llama.cpp rechazaba después todas las peticiones c
 terminó 6 de las 8 ejecuciones abandonadas: dos pasadas de corrección de 27Cs-s2, dos de R3b-planner-s3
 ([agent-gear.md](results/agent-gear.md)) y dos de 27Cp en SMASH-PRO ([agent-gear-early.md](results/agent-gear-early.md)).
 Los bancos del servidor simulado y Smash Pixel no tienen ninguna llamada cortada. No se ha quitado ninguna cifra; cada
-informe marca las celdas afectadas. El 2,0/65 de sin Potator no viene de este fallo, así que «ambas por encima de sin
-Potator» se sostiene; la comparación 58,0 frente a 61,5 sigue siendo un «no».
+informe marca las celdas afectadas, y los CSV de `results/data/` señalan las filas afectadas en una columna `issue_1`.
+El 2,0/65 de sin Potator no viene de este fallo: sus ejecuciones no tienen ninguna llamada cortada. Ese brazo tampoco
+tenía rescate de rumiación (el arnés del laboratorio solo se lo daba a los brazos con estructura, `agente.py:411`), así
+que «ambas por encima de sin Potator» compara estructura más rescate frente a ninguna de las dos. H2 sigue sin
+cumplirse: la poda no subió la nota (58,0 con poda, 61,5 solo con estructura).
 
 ## Cómo se midió
 
@@ -376,8 +384,10 @@ ejecutado en un benchmark.
 **Corregido en 0.1.1.** En 0.1.0 una llamada a herramienta cortada en el tope de longitud, o con argumentos que no eran
 JSON, se quedaba en el historial, y desde ese momento llama.cpp respondía HTTP 500 a todas las peticiones ("Failed to
 parse tool call arguments as JSON") y la ejecución moría. Ahora esa respuesta se descarta sin ejecutarla, se pide al
-ejecutor que escriba en trozos más pequeños y `run_agent` la cuenta en `truncated_calls`. Los resultados de agente
-medidos no cambian: salen del arnés del laboratorio, que tenía el mismo fallo (ver el [hallazgo
+ejecutor que escriba en trozos más pequeños y `run_agent` la cuenta en `truncated_calls`. La mayoría de los resultados
+de agente medidos no cambian. Salen del arnés del laboratorio, que tenía el mismo fallo; las ejecuciones afectadas están
+en [Problema conocido en resultados anteriores de la marcha de
+agente](#problema-conocido-en-resultados-anteriores-de-la-marcha-de-agente) (ver también el [hallazgo
 posterior](results/agent-gear.md#later-finding-2026-11-06)).
 
 | Pieza del brazo medido (estructura + poda) | En `potator/agent/` |
