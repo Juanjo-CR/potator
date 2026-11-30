@@ -1,6 +1,6 @@
 [project]
 name = "potator"
-version = "0.1.1"
+version = "0.1.2"
 description = "Context pruning for local and cloud language models behind any OpenAI-compatible API"
 readme = "README.md"
 requires-python = ">=3.11"

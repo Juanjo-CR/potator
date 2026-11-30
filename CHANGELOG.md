@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
-## [0.1.2] - Unreleased
+## [0.1.2] - 2026-11-30
 
 ### Fixed
 - `results/agent-gear.md`, `results/agent-gear-early.md` and the README mark the published agent runs that the 0.1.1

@@ -10,8 +10,8 @@ Context pruning proxy for local LLMs: keep long sessions inside a small context 
   p = 2.6e-6).
 - LongMemEval (200 questions): 83.5 % with 13 % of the tokens against 77.5 % with the full history, a statistical tie
   (p = 0.23). Measured on the lab's retrieval pipeline, not on this proxy.
-- Agent mode: the structure does the work, not the pruning: 2.0 of 65 without Potator, 61.5 with structure only, 58.0
-  with structure plus pruning.
+- Agent mode (one task, two seeds): 2.0 of 65 without Potator, 61.5 with its structure only, 58.0 with structure plus
+  pruning. Pruning itself showed no advantage.
 
 ## Quick start
 
@@ -234,8 +234,8 @@ Proxy de poda de contexto para LLM locales: mantiene las sesiones largas dentro 
   p = 2,6e-6).
 - LongMemEval (200 preguntas): 83,5 % con el 13 % de los tokens frente a 77,5 % con la historia completa, un empate
   estadístico (p = 0,23). Medido en el pipeline de recuperación del laboratorio, no en este proxy.
-- Modo agente: lo que trabaja es la estructura, no la poda: 2,0 de 65 sin Potator, 61,5 solo con estructura, 58,0 con
-  estructura y poda.
+- Modo agente (una tarea, dos semillas): 2,0 de 65 sin Potator, 61,5 solo con su estructura, 58,0 con estructura y
+  poda. La poda en sí no mostró ventaja.
 
 ## Inicio rápido
 
