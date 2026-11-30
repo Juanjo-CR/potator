@@ -3,10 +3,15 @@
 
 # Potator
 
-Potator is a proxy that sits between a chat client and any OpenAI-compatible server (llama.cpp, Ollama, LM Studio,
-vLLM, OpenRouter, DeepSeek). When a conversation no longer fits the model's window, it rebuilds the prompt from the
-recent turns plus the old turns that best match the last message, using their original text, never a summary.
-It is for people who run long chats or role-play on local models with small windows, and for agent experiments.
+Context pruning proxy for local LLMs: keep long sessions inside a small context window.
+
+- 15/21 facts recalled against 5/21 with plain truncation (118k-token session, 32k window).
+- 55 % fewer tokens reprocessed per turn (median over 30 turns, batch against turn-by-turn recent policy,
+  p = 2.6e-6).
+- LongMemEval (200 questions): 83.5 % with 13 % of the tokens against 77.5 % with the full history, a statistical tie
+  (p = 0.23). Measured on the lab's retrieval pipeline, not on this proxy.
+- Agent mode: the structure does the work, not the pruning: 2.0 of 65 without Potator, 61.5 with structure only, 58.0
+  with structure plus pruning.
 
 ## Quick start
 
@@ -17,6 +22,11 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/potator check --config examples/ollama.toml    # tests every endpoint, explains problems
 .venv/bin/potator serve --config examples/ollama.toml    # then point your client at http://127.0.0.1:8100/v1
 ```
+
+Potator is a proxy that sits between a chat client and any OpenAI-compatible server (llama.cpp, Ollama, LM Studio,
+vLLM, OpenRouter, DeepSeek). When a conversation no longer fits the model's window, it rebuilds the prompt from the
+recent turns plus the old turns that best match the last message, using their original text, never a summary.
+It is for people who run long chats or role-play on local models with small windows, and for agent experiments.
 
 ```mermaid
 flowchart LR
@@ -217,11 +227,15 @@ AGPL-3.0 ([`LICENSE`](LICENSE)). Companies that cannot comply with the AGPL can 
 
 # Potator
 
-Potator es un proxy que se coloca entre un cliente de chat y cualquier servidor compatible con OpenAI (llama.cpp,
-Ollama, LM Studio, vLLM, OpenRouter, DeepSeek). Cuando una conversación ya no cabe en la ventana del modelo, reconstruye
-el prompt con los turnos recientes y los turnos antiguos que mejor encajan con el último mensaje, con su texto original,
-nunca con un resumen. Es para quien tiene chats largos o partidas de rol con modelos locales de ventana pequeña, y para
-experimentos con agentes.
+Proxy de poda de contexto para LLM locales: mantiene las sesiones largas dentro de una ventana de contexto pequeña.
+
+- 15/21 hechos recordados frente a 5/21 con el recorte simple (sesión de 118k tokens, ventana de 32k).
+- 55 % menos tokens reprocesados por turno (mediana de 30 turnos, política «batch» frente a turno a turno,
+  p = 2,6e-6).
+- LongMemEval (200 preguntas): 83,5 % con el 13 % de los tokens frente a 77,5 % con la historia completa, un empate
+  estadístico (p = 0,23). Medido en el pipeline de recuperación del laboratorio, no en este proxy.
+- Modo agente: lo que trabaja es la estructura, no la poda: 2,0 de 65 sin Potator, 61,5 solo con estructura, 58,0 con
+  estructura y poda.
 
 ## Inicio rápido
 
@@ -232,6 +246,12 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 .venv/bin/potator check --config examples/ollama.toml    # prueba cada endpoint y explica los problemas
 .venv/bin/potator serve --config examples/ollama.toml    # luego apunta tu cliente a http://127.0.0.1:8100/v1
 ```
+
+Potator es un proxy que se coloca entre un cliente de chat y cualquier servidor compatible con OpenAI (llama.cpp,
+Ollama, LM Studio, vLLM, OpenRouter, DeepSeek). Cuando una conversación ya no cabe en la ventana del modelo, reconstruye
+el prompt con los turnos recientes y los turnos antiguos que mejor encajan con el último mensaje, con su texto original,
+nunca con un resumen. Es para quien tiene chats largos o partidas de rol con modelos locales de ventana pequeña, y para
+experimentos con agentes.
 
 ```mermaid
 flowchart LR
