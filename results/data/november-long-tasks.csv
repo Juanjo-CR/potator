@@ -1,0 +1,17 @@
+arm,task,repo,sampling_seed,bugs_fixed,bugs,gpu_min,model_swaps,rereads_after_pruning,reread_tokens,repeats_without_pruning,repeat_tokens,end
+P,4201,django/django,7,6,6,28.6,16,12,7996,4,4386,final answer
+P,4202,sphinx-doc/sphinx,7,6,6,28.3,22,8,9513,7,8285,final answer
+P,4203,sympy/sympy,7,6,6,32.5,16,12,10844,4,4161,final answer
+P,4204,pytest-dev/pytest,7,6,6,21.7,10,4,4682,6,6343,final answer
+P2,4201,django/django,7,0,6,5.8,2,3,5476,5,6814,final answer
+P2,4202,sphinx-doc/sphinx,7,6,6,22.3,10,2,5290,7,4951,final answer
+P2,4203,sympy/sympy,7,6,6,34.5,12,15,14055,4,7980,final answer
+P2,4204,pytest-dev/pytest,7,6,6,13.5,6,0,0,0,0,final answer
+FIFO,4201,django/django,7,6,6,33.1,6,46,81113,3,3543,final answer
+FIFO,4202,sphinx-doc/sphinx,7,6,6,16.5,6,2,3764,1,421,final answer
+FIFO,4203,sympy/sympy,7,6,6,44.7,4,25,33563,3,9654,final answer
+FIFO,4204,pytest-dev/pytest,7,6,6,27.6,6,15,23163,3,6742,final answer
+H64,4201,django/django,7,6,6,22.3,4,0,0,2,770,final answer
+H64,4202,sphinx-doc/sphinx,7,6,6,12.1,2,0,0,1,966,final answer
+H64,4203,sympy/sympy,7,6,6,32.8,4,0,0,3,7003,final answer
+H64,4204,pytest-dev/pytest,7,6,6,11.4,2,0,0,1,1307,final answer
