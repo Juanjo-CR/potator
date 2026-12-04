@@ -2,21 +2,22 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
-## [0.1.3] - unreleased
+## [0.1.3] - 2026-12-04
+
+### Fixed
+- Fresh installs of 0.1.2 fail on every request: pip pulls opentelemetry-api 1.46, and with FastAPI 0.164 or 0.165 the
+  proxy answers each request with `TypeError: get_logger() takes 1 positional argument`. opentelemetry-api 1.46 moved
+  `opentelemetry._logs` to `opentelemetry.logs`; FastAPI's telemetry no longer recognises the default logger provider
+  and calls it with the old signature. Any FastAPI app is hit, not only Potator. `pyproject.toml` now caps
+  `opentelemetry-api<1.46` until FastAPI supports it.
 
 ### Added
 - `docs/november-benchmarks.md` (English and Spanish): the executor's reasoning effort (low against xhigh), the long
   tasks with 6 bugs (exploratory) and the negative results (code analyzer, P2), each figure with its sample, seeds
-  and p value or "no contrast"; what these data do not show; and a known limitation (with llama-swap in front,
-  `tokenizer = "auto"` falls back to the estimate). The README has a short summary of it under "Results".
+  and p value or "no contrast"; and what these data do not show. The README has a short summary of it under "Results".
+- README, "What Potator does not do": with llama-swap in front, `tokenizer = "auto"` falls back to the estimate.
 - `results/data/november-effort.csv`, `november-long-tasks.csv` and `november-analyzer.csv`: one row per run (per
   task-seed pair in the effort CSV).
-
-### Fixed
-- With opentelemetry-api 1.46 and FastAPI 0.164 or 0.165, every request to the proxy failed with `TypeError:
-  get_logger() takes 1 positional argument`: FastAPI's telemetry no longer recognises the default logger provider of
-  the moved `opentelemetry.logs` module and calls it with the old signature. Any FastAPI app is hit, not only Potator.
-  `pyproject.toml` now caps `opentelemetry-api<1.46` until FastAPI supports it.
 
 ### Changed
 - `pip install -e ".[dev]"` installs the test tools (same as `.[test]`, which stays).

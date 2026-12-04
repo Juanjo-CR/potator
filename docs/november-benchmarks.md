@@ -79,11 +79,6 @@ search on the step).
   a seed and dropped planner-picked. Only seed 7 repeats: no-analyzer 14 (11 without the date route) then 13;
   query-picked 14 (13) then 12.
 
-## Known limitation
-
-With [llama-swap](https://github.com/mostlygeek/llama-swap) in front of llama.cpp, `/tokenize` answers 404, so the
-reader's `tokenizer = "auto"` falls back to the character estimate for the whole session.
-
 <a id="espanol"></a>
 **[English](#english) | Español**
 
@@ -173,8 +168,3 @@ query-picked (el código lo elige una búsqueda sobre el paso).
 - Que la primera ejecución del analizador y la repetición limpia midan lo mismo: cambió la instantánea, y la limpia
   añadió una semilla y quitó planner-picked. Solo se repite la semilla 7: no-analyzer 14 (11 sin la vía de la fecha)
   y luego 13; query-picked 14 (13) y luego 12.
-
-## Limitación conocida
-
-Con [llama-swap](https://github.com/mostlygeek/llama-swap) delante de llama.cpp, `/tokenize` responde 404, así que el
-`tokenizer = "auto"` del lector cae a la estimación por caracteres durante toda la sesión.

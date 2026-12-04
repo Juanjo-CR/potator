@@ -118,6 +118,8 @@ against keys written before the run. Models, quantizations, windows, GPU placeme
 - On servers without llama.cpp's `/tokenize` (Ollama, LM Studio, vLLM, cloud APIs) token counts are estimated at 4.5
   characters per token, a chosen value, not measured, plus a 30 % margin (`token_margin`). The margin is not a
   guarantee: keep `context` and `max_tokens` conservative.
+- With [llama-swap](https://github.com/mostlygeek/llama-swap) in front of llama.cpp, `/tokenize` answers 404, so
+  `tokenizer = "auto"` falls back to the estimate for the whole session.
 - The proxy has no authentication; it is meant for `127.0.0.1`.
 - The agent gear never runs commands itself and has not been evaluated.
 
@@ -354,6 +356,8 @@ cada brazo: [`docs/setup.md`](docs/setup.md).
 - En servidores sin el `/tokenize` de llama.cpp (Ollama, LM Studio, vLLM, APIs de nube) los tokens se estiman a 4,5
   caracteres por token, un valor elegido, no medido, más un margen del 30 % (`token_margin`). El margen no es una
   garantía: mantén `context` y `max_tokens` conservadores.
+- Con [llama-swap](https://github.com/mostlygeek/llama-swap) delante de llama.cpp, `/tokenize` responde 404, así que
+  `tokenizer = "auto"` cae a la estimación durante toda la sesión.
 - El proxy no tiene autenticación; está pensado para `127.0.0.1`.
 - La marcha de agente nunca ejecuta comandos por sí misma y no está evaluada.
 
