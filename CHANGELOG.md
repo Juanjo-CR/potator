@@ -5,17 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer
 ## [0.1.3] - unreleased
 
 ### Added
-- README, "November benchmarks" (and its Spanish twin): the executor's reasoning effort (low against xhigh), the
-  long tasks with 6 bugs (exploratory) and the negative results (code analyzer, P2), each figure with its sample,
-  seeds and p value or "no contrast", and what these data do not show.
+- `docs/november-benchmarks.md` (English and Spanish): the executor's reasoning effort (low against xhigh), the long
+  tasks with 6 bugs (exploratory) and the negative results (code analyzer, P2), each figure with its sample, seeds
+  and p value or "no contrast"; what these data do not show; and a known limitation (with llama-swap in front,
+  `tokenizer = "auto"` falls back to the estimate). The README has a short summary of it under "Results".
 - `results/data/november-effort.csv`, `november-long-tasks.csv` and `november-analyzer.csv`: one row per run (per
   task-seed pair in the effort CSV).
 
 ### Fixed
-- With opentelemetry-api 1.46 and FastAPI 0.164 or 0.165, every request to the proxy failed
-  with `TypeError: get_logger() takes 1 positional argument`: FastAPI's telemetry no longer recognises the default
-  logger provider of the moved `opentelemetry.logs` module and calls it with the old signature. Any FastAPI app is hit,
-  not only Potator. `pyproject.toml` now caps `opentelemetry-api<1.46` until FastAPI supports it.
+- With opentelemetry-api 1.46 and FastAPI 0.164 or 0.165, every request to the proxy failed with `TypeError:
+  get_logger() takes 1 positional argument`: FastAPI's telemetry no longer recognises the default logger provider of
+  the moved `opentelemetry.logs` module and calls it with the old signature. Any FastAPI app is hit, not only Potator.
+  `pyproject.toml` now caps `opentelemetry-api<1.46` until FastAPI supports it.
 
 ### Changed
 - `pip install -e ".[dev]"` installs the test tools (same as `.[test]`, which stays).
