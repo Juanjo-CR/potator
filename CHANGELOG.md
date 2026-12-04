@@ -11,8 +11,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer
 - `results/data/november-effort.csv`, `november-long-tasks.csv` and `november-analyzer.csv`: one row per run (per
   task-seed pair in the effort CSV).
 
+### Fixed
+- With opentelemetry-api 1.46 and FastAPI 0.164 or 0.165, every request to the proxy failed
+  with `TypeError: get_logger() takes 1 positional argument`: FastAPI's telemetry no longer recognises the default
+  logger provider of the moved `opentelemetry.logs` module and calls it with the old signature. Any FastAPI app is hit,
+  not only Potator. `pyproject.toml` now caps `opentelemetry-api<1.46` until FastAPI supports it.
+
 ### Changed
-- Nothing in the code: these runs come from the lab harness, not from `potator/agent/`.
+- `pip install -e ".[dev]"` installs the test tools (same as `.[test]`, which stays).
+- Nothing else in the code: the November runs come from the lab harness, not from `potator/agent/`.
 
 ## [0.1.2] - 2026-11-30
 

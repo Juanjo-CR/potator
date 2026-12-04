@@ -6,10 +6,18 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
 authors = [{name = "Juanjo", email = "juanjo-cr@proton.me"}]
-dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    # opentelemetry-api 1.46 moved opentelemetry._logs to opentelemetry.logs; FastAPI's telemetry (seen in 0.164 and
+    # 0.165) then takes the default logger provider for a configured one, and every request fails with TypeError
+    "opentelemetry-api<1.46",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
 potator = "potator.cli:main"
