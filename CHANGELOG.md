@@ -2,6 +2,18 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.1.3] - unreleased
+
+### Added
+- README, "November benchmarks" (and its Spanish twin): the executor's reasoning effort (low against xhigh), the
+  long tasks with 6 bugs (exploratory) and the negative results (code analyzer, P2), each figure with its sample,
+  seeds and p value or "no contrast", and what these data do not show.
+- `results/data/november-effort.csv`, `november-long-tasks.csv` and `november-analyzer.csv`: one row per run (per
+  task-seed pair in the effort CSV).
+
+### Changed
+- Nothing in the code: these runs come from the lab harness, not from `potator/agent/`.
+
 ## [0.1.2] - 2026-11-30
 
 ### Fixed
